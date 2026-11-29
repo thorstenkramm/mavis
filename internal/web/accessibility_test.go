@@ -53,6 +53,11 @@ func TestWCAGAAColorContrast(t *testing.T) {
 		{name: "focus on current page", foreground: "focus", background: "accent-soft", minimum: 3},
 		{name: "control border on page", foreground: "control-border", background: "background", minimum: 3},
 		{name: "control border on sidebar", foreground: "control-border", background: "sidebar", minimum: 3},
+		{name: "note alert title", foreground: "alert-note", background: "background", minimum: 4.5},
+		{name: "tip alert title", foreground: "alert-tip", background: "background", minimum: 4.5},
+		{name: "important alert title", foreground: "alert-important", background: "background", minimum: 4.5},
+		{name: "caution alert title", foreground: "alert-caution", background: "background", minimum: 4.5},
+		{name: "warning alert title", foreground: "alert-warning", background: "background", minimum: 4.5},
 	}
 	for theme, colors := range themeColors(t) {
 		for _, test := range tests {

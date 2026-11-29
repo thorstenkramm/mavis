@@ -38,7 +38,7 @@ func TestRealPandocIntegration(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	var destination bytes.Buffer
-	source := []byte("---\ntitle: excluded metadata\n---\n# Integration Heading\n\n| A | B |\n| --- | --- |\n| one | two |\n\n![Pixel](pixel.png)\n")
+	source := []byte("---\ntitle: excluded metadata\n---\n# Integration Heading\n\n| A | B |\n| --- | --- |\n| one | two |\n\n> [!warning] Data deletion\n> Cannot be undone.\n\n![Pixel](pixel.png)\n")
 	if err := converter.Convert(ctx, source, "docs/guide.md", &destination); err != nil {
 		t.Fatal(err)
 	}
@@ -73,6 +73,9 @@ func TestRealPandocIntegration(t *testing.T) {
 	}
 	if !strings.Contains(document, "Integration Heading") || !strings.Contains(document, "one") || !strings.Contains(document, "two") {
 		t.Fatalf("DOCX document does not preserve body content: %s", document)
+	}
+	if !strings.Contains(document, "Data deletion") || !strings.Contains(document, "Cannot be undone.") || strings.Contains(document, "[!warning]") {
+		t.Fatalf("DOCX document does not represent the alert as title and body: %s", document)
 	}
 	if strings.Contains(document, "excluded metadata") {
 		t.Fatal("DOCX document contains front matter")

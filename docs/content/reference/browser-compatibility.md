@@ -14,7 +14,14 @@ client-side framework.
 
 - Desktop uses a two-pane layout: file navigation on the left and rendered content with its table of contents on the
   right.
-- Mobile and narrow screens provide dismissible file navigation without horizontal page scrolling.
+- The top bar, with the home link, search field, and theme switch, stays at the top of the window while a page scrolls,
+  on every screen width. On desktop the file browser stays in place below it, fits the window from its first to its
+  last entry, and scrolls on its own when the tree is taller than the window. The page itself remains the scrolling
+  area, so browser Back returns to the previous reading position.
+- Headings opened through a link or the table of contents, and controls that receive keyboard focus, appear below the
+  top bar rather than underneath it.
+- Mobile and narrow screens provide dismissible file navigation without horizontal page scrolling. The drawer opens
+  above the top bar, whose two rows hold the Files button, the site icon, the theme switch, and the search field.
 - Ordinary document URLs support browser Back/Forward and shareable heading fragments.
 - File and folder icons distinguish entry types. Folder arrow buttons expose their expanded state and load children on
   demand without changing the open document; folder names remain ordinary navigation links.
@@ -27,8 +34,11 @@ client-side framework.
   than 960 pixels the upper bound drops so the reading area keeps at least 480 pixels; the saved width returns when the
   window widens. The control exposes its current, minimum, and maximum values to assistive technology and is hidden on
   narrow screens.
-- File and folder names remain on one line. Wide names and nested trees scroll horizontally within the file browser,
-  not the page.
+- File and folder names remain on one line. A name that does not fit is shortened in the middle with an ellipsis, so
+  its beginning and its end with the extension stay visible, for example `20250515_Tech… men_dimedis.md`. Widening the
+  file browser reveals more of the name. Every entry shows its complete name as a tooltip and exposes it as its
+  accessible name. Names of up to 12 characters are never shortened; a deeply nested tree that leaves no room for them
+  scrolls horizontally within the file browser, not the page. Shortening is done in CSS and works without JavaScript.
 - At 1440×1000 and 390×844, verification confirmed document navigation, duplicate-heading fragments, drawer dismissal,
   and no horizontal page overflow.
 
@@ -114,6 +124,44 @@ change and retained an explicit override across navigation. Alt+/ focused search
 Search and the front-matter disclosure also worked with JavaScript disabled. The mobile drawer kept keyboard focus
 inside while open. Axe WCAG A/AA scans reported zero violations on directory listings in both themes, an expanded
 front-matter document, and search results. These checks cover WebKit, not the standalone Safari application.
+
+## Alerts, site identity, fixed layout, and shortened names
+
+On **November 26, 2026**, Playwright 1.65.1 checks passed in every engine at 1440×900 and 390×844, with a long site
+title also checked at 1024×900:
+
+- **Alerts:** all five types and a title override rendered as titled notes with five distinct accents in the light and
+  dark themes, kept lists and emphasis in their bodies, stayed out of the table of contents, and left unknown types
+  and escaped markers as ordinary quotes.
+- **Site identity:** a configured title and a hidden SVG icon appeared in the top bar, browser title, and browser-tab
+  icon of document, directory, viewer, search, and error pages. The icon's own URL and folder stayed unavailable. An
+  80-character title was shortened and left the search field and theme switch usable.
+- **Fixed layout:** the top bar stayed at the top at the start, middle, and end of a long document, and its height
+  matched the layout's reserved height. On desktop the file browser ended at the bottom edge of the window at every
+  scroll position and its last entry could be scrolled into view. Fragment and table-of-contents targets and a link
+  focused from the keyboard appeared below the bar. The download menu passed underneath the bar, the mobile drawer
+  opened above it, browser Back restored the scroll position, and the text, PDF, and image viewers fitted below the bar.
+- **Shortened names:** long names showed their beginning, an ellipsis, and their final 14 characters without widening
+  the file browser or the mobile drawer. Three names differing only near the end stayed distinguishable. Tooltip,
+  accessible name, and text were identical for every entry. Entries loaded by expanding a folder had the same markup as
+  server-rendered ones, widening the file browser removed the ellipsis, and a ten-level tree scrolled inside the file
+  browser only.
+- **Without JavaScript:** the fixed layout, shortened names with tooltips, site identity, and alerts were unchanged.
+- **Accessibility:** Axe-core 4.11.4 WCAG A/AA scans of an alert document and of the file browser, in both themes and
+  at both sizes with the mobile drawer open, reported **zero violations in every engine**.
+
+The run also repeated the twelve check groups of the first matrix above at 1440×1000, 780×900, and 390×844, with the
+long-name check updated from horizontal scrolling to shortening.
+
+| Browser/engine | Tested version | Result |
+| --- | --- | --- |
+| Chrome | 158.0.8127.38 | Passed, 19/19 check groups |
+| Microsoft Edge | 158.0.4370.33 | Passed, 19/19 check groups |
+| Firefox | 159.0 | Passed, 19/19 check groups |
+| Safari engine | WebKit 27.2 | Passed, 19/19 check groups |
+
+As before, WebKit stands in for Safari; the standalone Safari application was not driven. Keyboard focus was moved with
+**Option+Shift+Tab** in WebKit and **Shift+Tab** elsewhere.
 
 ## Download menus and generated files
 

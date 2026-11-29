@@ -27,7 +27,7 @@ func TestRepositoryEditControl(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h, err := NewHandlerWithExporter(r, render.NewRenderer(), nil, nil, cfg.EditURL)
+	h, err := NewHandlerWithExporter(r, render.NewRenderer(), nil, nil, cfg.EditURL, Site{})
 	if err != nil {
 		t.Fatal(err)
 	}

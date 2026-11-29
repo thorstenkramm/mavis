@@ -35,13 +35,17 @@ type searchResultModel struct {
 }
 
 func hasContentRoute(resource content.Resource) bool {
-	urlPath := "/" + resource.RelativePath
+	return routableEntry(resource.RelativePath, resource.Info.IsDir())
+}
+
+func routableEntry(relativePath string, directory bool) bool {
+	urlPath := "/" + relativePath
 	if urlPath == strings.TrimSuffix(assetPrefix, "/") || strings.HasPrefix(urlPath, assetPrefix) {
 		return false
 	}
-	// Only the exact navigation and search URLs are reserved. Children of
-	// directories with those names still have normal content routes.
-	return resource.Info.IsDir() || (urlPath != navigationPath && urlPath != searchPath)
+	// Only the exact navigation, search and site-icon URLs are reserved.
+	// Children of directories with those names still have normal content routes.
+	return directory || (urlPath != navigationPath && urlPath != searchPath && urlPath != siteIconPath)
 }
 
 func (handler *webHandler) serveSearch(writer http.ResponseWriter, request *http.Request) {

@@ -19,6 +19,8 @@ Command-line flags configure one run without changing the file.
 | `[server].port` | `3344` |
 | `[server].socket` | none |
 | `[downloads].export_docx` | `true` |
+| `[site].title` | `Mavis` |
+| `[site].icon` | built-in Mavis mark |
 
 With no configuration or flags, `mavis serve .` listens on loopback TCP and prints `http://localhost:3344`.
 
@@ -66,6 +68,14 @@ Mavis discovers `pandoc` in its startup `PATH`. To disable DOCX and skip discove
 ```toml
 [downloads]
 export_docx = false
+```
+
+## Site title and icon example
+
+```toml
+[site]
+title = "ISMS Handbook"
+icon = ".branding/logo.svg"
 ```
 
 ## CLI flags
@@ -156,9 +166,33 @@ To select a particular installation, change the service's `PATH` or place a syml
 on that `PATH`. Restart Mavis to repeat discovery. If upgrading a configuration that sets `downloads.pandoc`, remove
 that key: Mavis rejects it as unknown.
 
+### `[site]`
+
+`title` replaces "Mavis" in the top-left home link and at the end of every browser title, for example
+`Access policy · ISMS Handbook`. It is a single line of 1 to 80 characters; surrounding spaces are removed. The top bar
+shortens a long title with an ellipsis so the search field keeps its space, and narrow screens show the icon only.
+
+`icon` replaces the built-in mark in the top bar and in the browser tab. It is a slash-separated path relative to the
+served root, without `.` or `..` segments, to an SVG, PNG, JPEG, GIF, WebP, or ICO image of at most 1 MiB. Mavis
+validates the image at startup. Raster validation is limited to 8,388,608 pixels (cumulative across ICO entries or
+animated WebP frames). An SVG needs the `.svg` extension and a standalone SVG root. The file must be a regular file
+inside the served root after symbolic links are resolved. A square image works best: it is scaled into a square area
+without cropping.
+
+The two keys are independent: a title without an icon keeps the built-in mark, and an icon without a title keeps
+"Mavis". Neither has a command-line flag.
+
+Mavis reads the icon once at startup. Restart Mavis after replacing the file or changing either key.
+
+The icon may be a hidden or excluded file, so a logo can live in a folder such as `.branding` without appearing in the
+file browser. Naming it here publishes that one image at `/_mavis/site-icon` to everyone who can reach Mavis. The file
+stays absent from navigation, directory listings, search, and its ordinary content URL, and nothing else in its folder
+becomes available.
+
 ## Validation
 
 Unknown keys, malformed TOML, invalid value types, empty hosts, invalid ports, empty socket paths,
-invalid exclusion patterns, and listener conflicts are startup
+invalid exclusion patterns, listener conflicts, an unusable site title, and a site icon that is missing, too large,
+outside the served root, or not a supported image are startup
 errors. Mavis names the affected setting and exits without opening a listener. Environment-variable expansion, path
 interpolation, and configuration discovery outside the served root are not performed.

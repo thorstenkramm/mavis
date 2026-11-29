@@ -12,6 +12,7 @@ import (
 
 	"github.com/thorstenkramm/mavis/internal/config"
 	"github.com/thorstenkramm/mavis/internal/content"
+	"github.com/thorstenkramm/mavis/internal/web"
 )
 
 func TestHTTPHandlerDOCXVisibilityFollowsStartupDependencies(t *testing.T) {
@@ -30,7 +31,7 @@ func TestHTTPHandlerDOCXVisibilityFollowsStartupDependencies(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			handler, err := newHTTPHandler(resolver, log.New(io.Discard, "", 0), test.dependencies, config.EditTemplate{})
+			handler, err := newHTTPHandler(resolver, log.New(io.Discard, "", 0), test.dependencies, config.EditTemplate{}, web.Site{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -53,7 +54,7 @@ func TestHTTPHandlerServesBuiltInPDF(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	handler, err := newHTTPHandler(resolver, log.New(io.Discard, "", 0), ExportDependencies{}, config.EditTemplate{})
+	handler, err := newHTTPHandler(resolver, log.New(io.Discard, "", 0), ExportDependencies{}, config.EditTemplate{}, web.Site{})
 	if err != nil {
 		t.Fatal(err)
 	}

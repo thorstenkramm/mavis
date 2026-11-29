@@ -30,7 +30,11 @@ func Serve(ctx context.Context, root string, configuration config.Config, stdout
 	if err != nil {
 		return err
 	}
-	handler, err := newHTTPHandler(resolver, log.New(stderr, "", log.LstdFlags), exportDependencies, configuration.EditURL)
+	site, err := web.LoadSite(resolver.Root(), configuration.Site)
+	if err != nil {
+		return fmt.Errorf("invalid %s: %w", config.FileName, err)
+	}
+	handler, err := newHTTPHandler(resolver, log.New(stderr, "", log.LstdFlags), exportDependencies, configuration.EditURL, site)
 	if err != nil {
 		return fmt.Errorf("initialize HTTP handler: %w", err)
 	}
@@ -73,7 +77,7 @@ func Serve(ctx context.Context, root string, configuration config.Config, stdout
 	return serveHTTP(ctx, listener, handler, 5*time.Second)
 }
 
-func newHTTPHandler(resolver *content.Resolver, logger *log.Logger, dependencies ExportDependencies, edit config.EditTemplate) (http.Handler, error) {
+func newHTTPHandler(resolver *content.Resolver, logger *log.Logger, dependencies ExportDependencies, edit config.EditTemplate, site web.Site) (http.Handler, error) {
 	renderer := render.NewRenderer()
 	pdfConverter, err := pdfexport.New(resolver, logger)
 	if err != nil {
@@ -84,7 +88,7 @@ func newHTTPHandler(resolver *content.Resolver, logger *log.Logger, dependencies
 		docxConverter = docx.New(dependencies.PandocExecutable, resolver, renderer, logger)
 	}
 	exporter := documentexport.NewService(pdfConverter, docxConverter)
-	return web.NewHandlerWithExporter(resolver, renderer, exporter, logger, edit)
+	return web.NewHandlerWithExporter(resolver, renderer, exporter, logger, edit, site)
 }
 
 func serveHTTP(ctx context.Context, listener net.Listener, handler http.Handler, shutdownTimeout time.Duration) error {

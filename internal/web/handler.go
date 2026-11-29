@@ -37,6 +37,7 @@ type Exporter interface {
 
 type webHandler struct {
 	editTemplate  config.EditTemplate
+	site          Site
 	resolver      *content.Resolver
 	renderer      MarkdownRenderer
 	exporter      Exporter
@@ -51,6 +52,7 @@ type webHandler struct {
 }
 
 type pageModel struct {
+	Site             siteModel
 	EditURL          string
 	Title            string
 	Navigation       []content.NavigationItem
@@ -97,16 +99,18 @@ func NewHandler(resolver *content.Resolver, logger *log.Logger) (http.Handler, e
 
 // NewHandlerWithRenderer constructs routes with an injectable Markdown renderer.
 func NewHandlerWithRenderer(resolver *content.Resolver, renderer MarkdownRenderer, logger *log.Logger) (http.Handler, error) {
-	return NewHandlerWithExporter(resolver, renderer, nil, logger, config.EditTemplate{})
+	return NewHandlerWithExporter(resolver, renderer, nil, logger, config.EditTemplate{}, Site{})
 }
 
-// NewHandlerWithExporter constructs routes with injectable rendering and export services.
-func NewHandlerWithExporter(resolver *content.Resolver, renderer MarkdownRenderer, exporter Exporter, logger *log.Logger, edit config.EditTemplate) (http.Handler, error) {
+// NewHandlerWithExporter constructs routes with injectable rendering and export
+// services. The zero Site shows the built-in title and mark.
+func NewHandlerWithExporter(resolver *content.Resolver, renderer MarkdownRenderer, exporter Exporter, logger *log.Logger, edit config.EditTemplate, site Site) (http.Handler, error) {
 	handler, err := newHandler(resolver, renderer, exporter, logger)
 	if err != nil {
 		return nil, err
 	}
 	handler.editTemplate = edit
+	handler.site = site
 	return handler.routes(), nil
 }
 
@@ -141,7 +145,7 @@ func newHandler(resolver *content.Resolver, renderer MarkdownRenderer, exporter 
 
 // parsePages loads the page template with the helpers it depends on.
 func parsePages() (*template.Template, error) {
-	return template.New("page.html").Funcs(template.FuncMap{"icon": iconFor}).ParseFS(embedded, "templates/page.html")
+	return template.New("page.html").Funcs(template.FuncMap{"icon": iconFor, "splitName": splitName}).ParseFS(embedded, "templates/page.html")
 }
 
 // breadcrumbs lists the ancestors of a root-relative path followed by the
@@ -167,6 +171,7 @@ func (handler *webHandler) routes() http.Handler {
 	mux.Handle("GET "+assetPrefix, http.StripPrefix(assetPrefix, http.FileServer(http.FS(handler.assets))))
 	mux.Handle(navigationPath, http.HandlerFunc(handler.serveNavigation))
 	mux.Handle("GET "+searchPath, http.HandlerFunc(handler.serveSearch))
+	mux.Handle("GET "+siteIconPath, http.HandlerFunc(handler.serveSiteIcon))
 	mux.Handle("/", handler)
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		setSecurityHeaders(writer.Header())
@@ -279,6 +284,9 @@ func (handler *webHandler) serveDirectory(writer http.ResponseWriter, request *h
 		ShowTitle:   true,
 	}
 	for _, entry := range directory.Entries {
+		if !hasContentRoute(entry) {
+			continue
+		}
 		name := path.Base(entry.RelativePath)
 		model.Entries = append(model.Entries, entryModel{
 			Name: name,
@@ -432,6 +440,8 @@ func (handler *webHandler) writeErrorPage(writer http.ResponseWriter, status int
 }
 
 func (handler *webHandler) writePage(writer http.ResponseWriter, status int, model pageModel) {
+	model.Site = handler.site.model()
+	model.Navigation = routableNavigation(model.Navigation)
 	var output bytes.Buffer
 	if err := handler.pages.Execute(&output, model); err != nil {
 		handler.logger.Printf("execute HTML template: %v", err)

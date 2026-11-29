@@ -12,8 +12,25 @@ import (
 
 const navigationPath = "/_mavis/navigation"
 
+// The resolver returns a fresh tree per request, including files that may be
+// shadowed by an HTTP route. Only link to reachable entries.
+func routableNavigation(items []content.NavigationItem) []content.NavigationItem {
+	visible := items[:0]
+	for _, item := range items {
+		if routableEntry(item.RelativePath, item.Directory) {
+			item.Children = routableNavigation(item.Children)
+			visible = append(visible, item)
+		}
+	}
+	return visible
+}
+
+// navigationEntry carries the icon and the name split so the client does not
+// repeat either rule.
 type navigationEntry struct {
 	Name         string `json:"name"`
+	Head         string `json:"head"`
+	Tail         string `json:"tail"`
 	RelativePath string `json:"path"`
 	URL          string `json:"url"`
 	Directory    bool   `json:"directory"`
@@ -43,9 +60,15 @@ func (handler *webHandler) serveNavigation(writer http.ResponseWriter, request *
 	}
 	response := navigationResponse{Entries: make([]navigationEntry, 0, len(entries))}
 	for _, entry := range entries {
+		if !hasContentRoute(entry) {
+			continue
+		}
 		name := path.Base(entry.RelativePath)
+		parts := splitName(name)
 		response.Entries = append(response.Entries, navigationEntry{
 			Name:         name,
+			Head:         parts.Head,
+			Tail:         parts.Tail,
 			RelativePath: entry.RelativePath,
 			URL:          content.URLFor(entry.RelativePath, entry.Info.IsDir()),
 			Directory:    entry.Info.IsDir(),

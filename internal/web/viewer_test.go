@@ -51,7 +51,7 @@ func TestTextViewerEscapesSourceAndRefreshes(t *testing.T) {
 	page := requestWeb(handler, "/example.html").Body.String()
 	for _, want := range []string{
 		`<pre class="text-viewer"><code>&lt;script&gt;alert(&#39;source&#39;)&lt;/script&gt;`,
-		`<a class="navigation-link" href="/example.html" aria-current="page">`,
+		`<a class="navigation-link" href="/example.html" aria-current="page" title="example.html" aria-label="example.html">`,
 		`<span class="navigation-name">example.html</span>`,
 		`<a href="/example.html?raw=1">View raw file</a>`,
 		`aria-label="Documentation files"`,

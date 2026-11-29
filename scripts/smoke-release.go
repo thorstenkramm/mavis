@@ -23,6 +23,11 @@ import (
 	"time"
 )
 
+const readmeSource = "---\ntitle: <Release Metadata>\n---\n# Release Smoke\n\n- [x] Packaged\n\n| Feature | Status |\n| --- | --- |\n| Rendering | Works |\n\n> [!IMPORTANT] Release note\n> Alerts render.\n"
+
+// siteIcon is hidden content that only the configured icon route may publish.
+const siteIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><title>Informationssicherheit hidden icon</title><path d="M0 0h1v1z"/></svg>` + "\n"
+
 func main() {
 	if strings.HasPrefix(filepath.Base(os.Args[0]), "pandoc") {
 		if err := fakePandoc(os.Args[1:]); err != nil {
@@ -49,13 +54,14 @@ func smokeTest(binary string) (result error) {
 		return err
 	}
 	defer os.RemoveAll(root)
-	writeFixture(root, "README.md", "---\ntitle: <Release Metadata>\n---\n# Release Smoke\n\n- [x] Packaged\n\n| Feature | Status |\n| --- | --- |\n| Rendering | Works |\n")
+	writeFixture(root, "README.md", readmeSource)
+	writeFixture(root, ".branding/logo.svg", siteIcon)
 	writeFixture(root, "public.txt", "public content\n")
 	writeFixture(root, "search/guide.md", "Before context Informationssicherheit after <script>alert(1)</script> ending\n")
 	writeFixture(root, ".secret.md", "secret Informationssicherheit hidden secret\n")
 	writeFixture(root, "drafts/private.md", "private Informationssicherheit excluded secret\n")
 	writeFixture(root, "drafts/private.txt", "private text Informationssicherheit excluded secret\n")
-	writeFixture(root, ".mavis.conf", "# Informationssicherheit private configuration\nexclude = [\"drafts/**\"]\ninclude_hidden = false\n\n[server]\nhost = \"127.0.0.1\"\nport = 1\n")
+	writeFixture(root, ".mavis.conf", "# Informationssicherheit private configuration\nexclude = [\"drafts/**\"]\ninclude_hidden = false\n\n[server]\nhost = \"127.0.0.1\"\nport = 1\n\n[site]\ntitle = \"Release <Docs>\"\nicon = \".branding/logo.svg\"\n")
 	writeFixture(root, "Über uns.md", "# Unicode filename\n")
 
 	fakePandocDir, err := installFakePandoc()
@@ -102,7 +108,11 @@ func smokeTest(binary string) (result error) {
 		return err
 	}
 	for _, expected := range []string{
-		`<title>Release Smoke · Mavis</title>`, `<svg class="brand-mark"`, `id="theme-toggle"`,
+		`<title>Release Smoke · Release &lt;Docs&gt;</title>`, `aria-label="Release &lt;Docs&gt; home"`,
+		`<img class="brand-mark" src="/_mavis/site-icon" alt=""><span class="brand-name">Release &lt;Docs&gt;</span>`,
+		`<link rel="icon" href="/_mavis/site-icon" type="image/svg&#43;xml">`, `id="theme-toggle"`,
+		`<div class="markdown-alert markdown-alert-important" role="note">`,
+		`<p class="markdown-alert-title"><strong>Release note</strong></p>`,
 		`<h1 id="release-smoke">Release Smoke</h1>`, "<table>", `aria-label="Packaged"`,
 		`<details class="front-matter"><summary><span class="front-matter-title">Front matter</span>`,
 		`<span class="front-matter-key">title</span><span class="front-matter-value">&lt;Release Metadata&gt;</span>`,
@@ -113,13 +123,20 @@ func smokeTest(binary string) (result error) {
 			return fmt.Errorf("rendered README does not contain %q", expected)
 		}
 	}
-	for _, unexpected := range []string{`<details class="front-matter" open>`, `href="#title-release-metadata"`, "drafts/private"} {
+	for _, unexpected := range []string{`<details class="front-matter" open>`, `href="#title-release-metadata"`, "drafts/private", "[!IMPORTANT]", ".branding"} {
 		if strings.Contains(body, unexpected) {
 			return fmt.Errorf("rendered README unexpectedly contains %q", unexpected)
 		}
 	}
 	if err := checkSearch(lifetime, baseURL, root, body); err != nil {
 		return err
+	}
+	icon, header, err := requestResponse(lifetime, baseURL+"/_mavis/site-icon", http.StatusOK)
+	if err != nil {
+		return err
+	}
+	if icon != siteIcon || header.Get("Content-Type") != "image/svg+xml" || header.Get("X-Content-Type-Options") != "nosniff" {
+		return fmt.Errorf("site icon response is not the configured image: %q, headers %+v", icon, header)
 	}
 	body, err = request(lifetime, baseURL+"/public.txt", http.StatusOK)
 	if err != nil {
@@ -139,8 +156,7 @@ func smokeTest(binary string) (result error) {
 	}
 
 	original, header, err := requestResponse(lifetime, baseURL+"/README.md?download=markdown", http.StatusOK)
-	expectedSource := "---\ntitle: <Release Metadata>\n---\n# Release Smoke\n\n- [x] Packaged\n\n| Feature | Status |\n| --- | --- |\n| Rendering | Works |\n"
-	if err != nil || original != expectedSource {
+	if err != nil || original != readmeSource {
 		return fmt.Errorf("original Markdown download differs: %v", err)
 	}
 	if err := checkAttachment(header, "README.md", "text/markdown; charset=utf-8"); err != nil {
@@ -176,7 +192,7 @@ func smokeTest(binary string) (result error) {
 		return err
 	}
 
-	for _, path := range []string{"/.mavis.conf", "/.secret.md", "/drafts/private.md", "/drafts/private.txt", "/%2e%2e/outside.txt"} {
+	for _, path := range []string{"/.mavis.conf", "/.secret.md", "/.branding/logo.svg", "/drafts/private.md", "/drafts/private.txt", "/%2e%2e/outside.txt"} {
 		for _, suffix := range []string{"", "?raw=1", "?download=markdown", "?download=pdf", "?download=docx", "?raw=1&download=1"} {
 			if _, err := request(lifetime, baseURL+path+suffix, http.StatusNotFound); err != nil {
 				return fmt.Errorf("content boundary %s%s: %w", path, suffix, err)
@@ -219,8 +235,8 @@ func checkSearch(ctx context.Context, baseURL, root, home string) error {
 		}
 	}
 	for _, unexpected := range []string{
-		`<script>alert(1)</script>`, ".secret.md", "drafts/private", ".mavis.conf",
-		"hidden secret", "excluded secret", "private configuration",
+		`<script>alert(1)</script>`, ".secret.md", "drafts/private", ".mavis.conf", ".branding",
+		"hidden secret", "excluded secret", "private configuration", "hidden icon",
 	} {
 		if strings.Contains(body, unexpected) {
 			return fmt.Errorf("search results disclose %q", unexpected)

@@ -14,8 +14,15 @@
   --mark: #ffe7a8;
   --mark-text: #15181e;
   --focus: #005fcc;
+  --alert-note: #0b62c4;
+  --alert-tip: #1a7f37;
+  --alert-important: #7a3fd1;
+  --alert-caution: #9a5b00;
+  --alert-warning: #c4222e;
   --shadow: 0 0.4rem 1.2rem rgb(21 24 30 / 16%);
   --sidebar-width: 19rem;
+  /* The fixed height of the top bar; everything that sticks below it uses it. */
+  --topbar-height: 3.75rem;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 100%;
   line-height: 1.65;
@@ -37,6 +44,11 @@
   --mark: #5a4708;
   --mark-text: #f8ecc2;
   --focus: #7ab7ff;
+  --alert-note: #6cb0ff;
+  --alert-tip: #4cc368;
+  --alert-important: #b592fa;
+  --alert-caution: #e0a93b;
+  --alert-warning: #ff7b72;
   --shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 45%);
 }
 
@@ -46,8 +58,9 @@
   box-sizing: border-box;
 }
 
+/* Fragment targets and focused elements stay clear of the sticky top bar. */
 html {
-  scroll-padding-top: 1.5rem;
+  scroll-padding-top: calc(var(--topbar-height) + 1rem);
 }
 
 body {
@@ -114,21 +127,25 @@ input {
   transform: translateY(0);
 }
 
+/* Above the page and its menus, below the mobile drawer and its backdrop. */
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 25;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1.5rem;
-  min-height: 3.75rem;
-  padding: 0.6rem 1.25rem;
+  height: var(--topbar-height);
+  padding: 0 1.25rem;
   border-bottom: 1px solid var(--border);
   background: var(--background);
 }
 
 .brand {
   display: inline-flex;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   align-items: center;
+  min-width: 0;
   gap: 0.6rem;
   min-height: 2.25rem;
   color: var(--text);
@@ -143,8 +160,18 @@ input {
 }
 
 .brand-mark {
+  flex: 0 0 auto;
   width: 1.75rem;
   height: 1.75rem;
+  object-fit: contain;
+}
+
+/* A long configured title gives way to the search field. */
+.brand-name {
+  max-width: 20rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .brand-frame {
@@ -250,14 +277,15 @@ input {
 .layout {
   display: grid;
   grid-template-columns: var(--sidebar-width) 0.375rem minmax(0, 1fr);
-  min-height: calc(100vh - 3.75rem);
+  min-height: calc(100vh - var(--topbar-height));
 }
 
 .sidebar {
   position: sticky;
-  top: 0;
+  top: var(--topbar-height);
   align-self: start;
-  height: 100vh;
+  height: calc(100vh - var(--topbar-height));
+  height: calc(100dvh - var(--topbar-height));
   padding: 1rem 0.75rem 2rem;
   border-right: 1px solid var(--border);
   background: var(--sidebar);
@@ -310,25 +338,19 @@ input {
   font-weight: 650;
 }
 
-.navigation-root,
-.navigation-children {
-  width: max-content;
-  min-width: 100%;
-}
-
 .navigation-row {
   display: flex;
   align-items: center;
-  min-width: max-content;
   min-height: 2rem;
 }
 
+/* A link is never narrower than its icon and the shortest form of its name;
+   rows that cannot fit even that make the file browser scroll sideways. */
 .sidebar .navigation-link {
   display: flex;
-  flex: 1;
+  flex: 1 1 auto;
   align-items: center;
   gap: 0.5rem;
-  min-width: 0;
 }
 
 .navigation-expander {
@@ -368,7 +390,21 @@ input {
 }
 
 .navigation-name {
-  white-space: nowrap;
+  white-space: pre;
+}
+
+/* A long name is divided into a head and a tail. The head gives way first and
+   ends in an ellipsis; the tail, with the extension, is always shown in full. */
+.navigation-name-split {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(3ch, max-content) max-content;
+}
+
+.navigation-name-head {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .navigation-icon {
@@ -379,10 +415,11 @@ input {
 
 .sidebar-resizer {
   position: sticky;
-  top: 0;
+  top: var(--topbar-height);
   align-self: start;
   width: 0.375rem;
-  height: 100vh;
+  height: calc(100vh - var(--topbar-height));
+  height: calc(100dvh - var(--topbar-height));
   background: transparent;
   cursor: col-resize;
   touch-action: none;
@@ -431,7 +468,7 @@ input {
 .document h6 {
   line-height: 1.25;
   letter-spacing: -0.015em;
-  scroll-margin-top: 1.5rem;
+  scroll-margin-top: 0.5rem;
 }
 
 .document h1 {
@@ -798,6 +835,57 @@ input {
   color: var(--muted);
 }
 
+/* The title names the type, so the accent color is never the only cue. */
+.markdown-alert {
+  margin: 1.25rem 0;
+  padding: 0.5rem 0 0.5rem 1rem;
+  border-left: 4px solid var(--alert-accent, var(--border));
+}
+
+.markdown-alert > * {
+  margin-top: 0;
+  margin-bottom: 0.6rem;
+}
+
+.markdown-alert > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-alert-title {
+  color: var(--alert-accent, var(--text));
+  font-weight: 650;
+}
+
+.markdown-alert-title strong {
+  font-weight: inherit;
+}
+
+.markdown-alert-type {
+  margin-bottom: 0;
+  color: var(--alert-accent);
+  font-size: 0.875em;
+}
+
+.markdown-alert-note {
+  --alert-accent: var(--alert-note);
+}
+
+.markdown-alert-tip {
+  --alert-accent: var(--alert-tip);
+}
+
+.markdown-alert-important {
+  --alert-accent: var(--alert-important);
+}
+
+.markdown-alert-caution {
+  --alert-accent: var(--alert-caution);
+}
+
+.markdown-alert-warning {
+  --alert-accent: var(--alert-warning);
+}
+
 .document table {
   display: block;
   max-width: 100%;
@@ -949,9 +1037,12 @@ input {
 
 .toc {
   position: sticky;
-  top: 1.5rem;
+  top: calc(var(--topbar-height) + 1.5rem);
   min-width: 0;
+  /* Short enough to stay below the top bar where the page's bottom padding ends. */
+  max-height: calc(100vh - var(--topbar-height) - 6.5rem);
   margin-top: 3.5rem;
+  overflow-y: auto;
   font-size: 0.82rem;
   line-height: 1.4;
 }
@@ -995,15 +1086,23 @@ input {
   .toc {
     position: static;
     max-width: 32rem;
+    max-height: none;
     margin-top: 0;
+    overflow-y: visible;
   }
 }
 
 @media (max-width: 48rem) {
+  /* Two rows of 44px controls, their padding and gap, and the border. */
+  :root {
+    --topbar-height: calc(88px + 1.5rem + 1px);
+  }
+
   .topbar {
-    position: relative;
-    z-index: 20;
-    padding: 0.6rem 0.75rem;
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 0.5rem;
+    padding: 0 0.75rem;
   }
 
   .nav-toggle,
@@ -1011,6 +1110,16 @@ input {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+  }
+
+  .topbar .nav-toggle,
+  .topbar .brand,
+  .topbar .theme-toggle,
+  .search-controls input,
+  .search-controls button {
+    height: 44px;
+    padding-top: 0;
+    padding-bottom: 0;
   }
 
   .brand-name {
@@ -1037,7 +1146,6 @@ input {
 
   .layout {
     display: block;
-    min-height: calc(100vh - 3.75rem);
   }
 
   .sidebar-resizer {

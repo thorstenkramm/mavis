@@ -112,6 +112,7 @@ func (converter *Converter) Convert(
 		goldmark.WithExtensions(extension.GFM),
 		goldmark.WithParserOptions(
 			parser.WithAutoHeadingID(),
+			render.WithAlerts(),
 			parser.WithASTTransformers(
 				util.Prioritized(&imageASTTransformer{images: images}, 1000),
 				util.Prioritized(lineBreakTransformer{}, 1001),

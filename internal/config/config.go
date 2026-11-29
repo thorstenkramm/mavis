@@ -42,6 +42,7 @@ type Config struct {
 	IncludeHidden bool
 	Server        Server
 	Downloads     Downloads
+	Site          Site
 
 	hostSet   bool
 	portSet   bool
@@ -63,6 +64,7 @@ type fileConfig struct {
 	IncludeHidden   *bool         `toml:"include_hidden"`
 	Server          fileServer    `toml:"server"`
 	Downloads       fileDownloads `toml:"downloads"`
+	Site            fileSite      `toml:"site"`
 }
 
 type fileServer struct {
@@ -76,6 +78,11 @@ type fileDownloads struct {
 	ExportDOCX *bool `toml:"export_docx"`
 }
 
+type fileSite struct {
+	Title *string `toml:"title"`
+	Icon  *string `toml:"icon"`
+}
+
 // Default returns the safe serving defaults.
 func Default() Config {
 	return Config{
@@ -85,6 +92,9 @@ func Default() Config {
 		},
 		Downloads: Downloads{
 			ExportDOCX: true,
+		},
+		Site: Site{
+			Title: DefaultSiteTitle,
 		},
 	}
 }
@@ -135,6 +145,18 @@ func Load(root string) (Config, error) {
 	}
 	if file.Downloads.ExportDOCX != nil {
 		configuration.Downloads.ExportDOCX = *file.Downloads.ExportDOCX
+	}
+	if file.Site.Title != nil {
+		configuration.Site.Title, err = parseSiteTitle(*file.Site.Title)
+		if err != nil {
+			return Config{}, fmt.Errorf("invalid %s: %w", FileName, err)
+		}
+	}
+	if file.Site.Icon != nil {
+		configuration.Site.Icon, err = parseSiteIcon(*file.Site.Icon)
+		if err != nil {
+			return Config{}, fmt.Errorf("invalid %s: %w", FileName, err)
+		}
 	}
 
 	if err := configuration.validateFileSettings(); err != nil {

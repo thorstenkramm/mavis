@@ -138,6 +138,33 @@ Literal comparison: 2 < 3 & 4 > 1. Raw <span>HTML text</span>.
 	}
 }
 
+func TestConvertAlertsShowTitleWithoutMarker(t *testing.T) {
+	converter, err := New(nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var output bytes.Buffer
+	source := []byte("# Policy\n\n> [!IMPORTANT]\n> Read this first.\n\n" +
+		"> [!warning] Data deletion &amp; \\*\n> This cannot be undone.\n\n> [!danger]\n> Plain quote.\n")
+	if err := converter.Convert(context.Background(), source, "policy.md", &output); err != nil {
+		t.Fatal(err)
+	}
+	allText := strings.Join(extractPages(t, output.Bytes()), "\n")
+	for _, expected := range []string{"Important", "Read this first.", `Data deletion &amp; \*`, "This cannot be undone.", "[!danger]", "Plain quote."} {
+		if !strings.Contains(allText, expected) {
+			t.Errorf("recorded PDF text does not contain %q\n%s", expected, allText)
+		}
+	}
+	for _, forbidden := range []string{"[!IMPORTANT]", "[!warning]", "Warning"} {
+		if strings.Contains(allText, forbidden) {
+			t.Errorf("recorded PDF text unexpectedly contains %q\n%s", forbidden, allText)
+		}
+	}
+	if strings.Index(allText, "Important") > strings.Index(allText, "Read this first.") {
+		t.Errorf("alert title does not precede its body\n%s", allText)
+	}
+}
+
 func TestConvertBOMWithoutFrontMatter(t *testing.T) {
 	converter, err := New(nil, nil)
 	if err != nil {

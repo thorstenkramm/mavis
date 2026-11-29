@@ -30,6 +30,8 @@ resulting PDF.
 
 PDF export removes front matter and represents common Markdown text, headings, emphasis, lists, tables, links, code, and
 eligible local PNG, JPEG, and GIF images. Layout is intentionally simplified rather than browser-identical.
+An [alert](../reference/markdown.md#alerts) appears as a quote that begins with its title in bold, without the source
+marker and without the accent color used in the browser.
 
 Each nonempty heading has a bookmark in the PDF navigation pane, nested by heading level. The top and side margins are
 2 cm; the deeper bottom margin holds the file name (without its extension) and page number. The layout reserves room
@@ -49,9 +51,9 @@ To select a different installation, use the service's `PATH` or a symlink named 
 See [Downloads configuration](../reference/configuration.md#downloads).
 
 DOCX conversion uses sanitized article HTML without navigation, search, front-matter panels, the table of contents, or
-other interface elements. Eligible local images are embedded before conversion. Mavis does not fetch remote images or
-give pandoc access to arbitrary source files. Pandoc runs locally with `--sandbox`; document content is never sent to an
-external conversion service.
+other interface elements. An alert becomes its bold title followed by its body. Eligible local images are embedded
+before conversion. Mavis does not fetch remote images or give pandoc access to arbitrary source files. Pandoc runs
+locally with `--sandbox`; document content is never sent to an external conversion service.
 
 ## Content boundaries and limits
 

@@ -42,6 +42,20 @@ func TestMarkdownDownloadReturnsOriginalBytes(t *testing.T) {
 	}
 }
 
+func TestMarkdownDownloadKeepsAlertMarkers(t *testing.T) {
+	root := t.TempDir()
+	original := "> [!IMPORTANT]\n> Read this first.\n\n> [!warning] Data deletion\n> Gone.\n"
+	writeWebFile(t, root, "policy.md", original)
+	handler := newWebHandler(t, root, render.NewRenderer(), nil)
+	if response := requestWeb(handler, "/policy.md?download=markdown"); response.Code != http.StatusOK || response.Body.String() != original {
+		t.Fatalf("download = %d %q, want original %q", response.Code, response.Body.String(), original)
+	}
+	page := requestWeb(handler, "/policy.md").Body.String()
+	if !strings.Contains(page, `<div class="markdown-alert markdown-alert-important" role="note">`) || strings.Contains(page, "[!") {
+		t.Fatalf("page does not render the alert: %s", page)
+	}
+}
+
 func TestDirectoryREADMEDownloadTargetsFile(t *testing.T) {
 	root := t.TempDir()
 	writeWebFile(t, root, "guide/README.md", "# Guide\n")

@@ -21,6 +21,12 @@ rules. A `.mavis.conf` in another directory has no special configuration role an
 exclusion policy. Mavis also denies other names for the root configuration file by filesystem identity.
 Use the stored spelling of each filename in links, even on case-insensitive filesystems.
 
+The image named by `[site].icon` is the one exception to these rules, and it is the operator's explicit choice. Mavis
+reads that file once at startup and serves its bytes at `/_mavis/site-icon`, even when the file is hidden or excluded.
+The file's own URL, its folder, and every other file in that folder keep following the visibility policy. The icon must
+be a supported image of at most 1 MiB inside the served root, and it can never be `.mavis.conf` or an alias of it. Do
+not point the icon at an image that must stay private. Direct icon responses use the same script-disabled sandbox as raw images.
+
 ## Exclusions
 
 Exclusion patterns are slash-based and relative to the served root. Mavis checks the complete path and every parent

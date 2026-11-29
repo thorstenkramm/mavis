@@ -74,6 +74,21 @@ Hidden files are excluded by default. Wildcard exclusions apply to navigation an
 `.mavis.conf` is never served. See [Configuration](../reference/configuration.md) and
 [Security](../reference/security.md).
 
+## Name the site and set its icon
+
+To show your own title and logo in the top-left corner and in the browser tab, add a `[site]` table to `.mavis.conf`
+and restart Mavis:
+
+```toml
+[site]
+title = "ISMS Handbook"
+icon = ".branding/logo.svg"
+```
+
+Both keys are optional; "Mavis" and its mark remain the defaults. The icon path is relative to the served root and may
+point into a hidden or excluded folder, which keeps the logo out of the file browser. See
+[`[site]`](../reference/configuration.md#site) for accepted image formats and limits.
+
 ## Edit a page in its repository
 
 To offer an **Edit page** link below Markdown and text/code pages, set `edit_url_template` at the top of `.mavis.conf`,

@@ -355,12 +355,18 @@ func (renderer *glyphTextRenderer) renderText(
 	case *ast.String:
 		if string(node.Value) == lineBreakMarker {
 			renderer.lineBreak(writer, node)
+		} else if node.IsRaw() {
+			// WriteText applies Markdown escapes even to literal AST strings.
+			// Protect its two escape introducers while retaining the active style.
+			renderer.write(writer, node, pdfLiteral.Replace(string(node.Value)))
 		} else {
 			renderer.write(writer, node, string(node.Value))
 		}
 	}
 	return ast.WalkContinue, nil
 }
+
+var pdfLiteral = strings.NewReplacer("&", "&amp;", `\`, "&#92;")
 
 func (renderer *glyphTextRenderer) write(writer *goldpdf.Writer, node ast.Node, text string) {
 	if renderer.trimNext == node {

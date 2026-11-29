@@ -88,6 +88,26 @@ Current **body**.
 	}
 }
 
+func TestArticleHTMLRepresentsAlerts(t *testing.T) {
+	converter := New("/unused/pandoc", nil, render.NewRenderer(), nil)
+	source := []byte("> [!IMPORTANT]\n> Read this first.\n\n> [!warning] Data deletion\n> This cannot be undone.\n")
+	article, err := converter.articleHTML(source, "policy.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		`<p class="markdown-alert-title"><strong>Important</strong></p>`, "<p>Read this first.</p>",
+		`<p class="markdown-alert-title"><strong>Data deletion</strong></p>`, "<p>This cannot be undone.</p>",
+	} {
+		if !strings.Contains(article, want) {
+			t.Errorf("article does not contain %q:\n%s", want, article)
+		}
+	}
+	if strings.Contains(article, "[!") {
+		t.Errorf("article contains an alert marker:\n%s", article)
+	}
+}
+
 func TestArticleHTMLSanitizesAlternateRendererOutput(t *testing.T) {
 	renderer := rendererFunc(func([]byte, string, render.AccessFunc) (render.Document, error) {
 		return render.Document{

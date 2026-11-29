@@ -18,9 +18,10 @@ import (
 func NewMarkdown() goldmark.Markdown {
 	return goldmark.New(
 		goldmark.WithExtensions(extension.GFM),
-		goldmark.WithParserOptions(parser.WithAutoHeadingID()),
+		goldmark.WithParserOptions(parser.WithAutoHeadingID(), WithAlerts()),
 		goldmark.WithRendererOptions(renderer.WithNodeRenderers(
 			util.Prioritized(newTaskCheckBoxRenderer(), 499),
+			util.Prioritized(newAlertRenderer(), 999),
 		)),
 	)
 }
@@ -39,5 +40,8 @@ func NewSanitizer() *bluemonday.Policy {
 	policy.AllowAttrs("checked").Matching(regexp.MustCompile(`(?i)^(|checked)$`)).OnElements("input")
 	policy.AllowAttrs("disabled").Matching(regexp.MustCompile(`(?i)^(|disabled)$`)).OnElements("input")
 	policy.AllowAttrs("aria-label").Matching(regexp.MustCompile(`^.{1,500}$`)).OnElements("input")
+	policy.AllowAttrs("class").Matching(regexp.MustCompile(`^markdown-alert markdown-alert-(note|tip|important|caution|warning)$`)).OnElements("div")
+	policy.AllowAttrs("role").Matching(regexp.MustCompile(`^note$`)).OnElements("div")
+	policy.AllowAttrs("class").Matching(regexp.MustCompile(`^markdown-alert-(title|type)$`)).OnElements("p")
 	return policy
 }

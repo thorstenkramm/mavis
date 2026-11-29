@@ -16,6 +16,7 @@ func TestPageTemplateSemanticStates(t *testing.T) {
 		t.Fatal(err)
 	}
 	model := pageModel{
+		Site:      Site{}.model(),
 		Title:     "<Documentation>",
 		ShowTitle: true,
 		Navigation: []content.NavigationItem{{
@@ -50,7 +51,7 @@ func TestPageTemplateSemanticStates(t *testing.T) {
 		`href="#setup"`, `href="#install"`, `<table class="directory-list">`,
 		`src="/_mavis/assets/icons/folder.svg"`, `src="/_mavis/assets/icons/markdown.svg"`, `<td>Folder</td>`,
 		`<nav class="breadcrumbs" aria-label="Breadcrumb">`, `<a href="/guide/">guide</a>`, `<span aria-current="location">setup.md</span>`,
-		`&lt;Documentation&gt;`,
+		`&lt;Documentation&gt;`, `<title>&lt;Documentation&gt; · Mavis</title>`, `aria-label="Mavis home"`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("template output does not contain %q:\n%s", want, body)

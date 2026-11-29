@@ -30,6 +30,7 @@ func TestResponsiveNavigationControlsAndOrdinaryHistory(t *testing.T) {
 	for _, want := range []string{
 		"Escape", "aria-expanded", "addEventListener", "ArrowLeft", "ArrowRight",
 		"setPointerCapture", "mavis.sidebar-width.v1", "aria-valuenow",
+		"navigation-name-split", "navigation-name-head", "navigation-name-tail", `"aria-label", entry.name`,
 	} {
 		if !strings.Contains(script, want) {
 			t.Errorf("JavaScript does not contain %q", want)
@@ -43,8 +44,10 @@ func TestResponsiveCSSIncludesMobileDrawerAndOverflowGuards(t *testing.T) {
 		"@media (max-width: 48rem)", "body.nav-open .sidebar", "overflow-x: hidden",
 		"max-width: 100%", "overflow-x: auto", ":focus-visible", "prefers-reduced-motion",
 		"--sidebar-width: 19rem", "grid-template-columns: var(--sidebar-width)",
-		"width: max-content", "min-width: max-content", "white-space: nowrap",
+		"grid-template-columns: minmax(3ch, max-content) max-content", "text-overflow: ellipsis", "white-space: pre",
 		"min-width: 44px", "min-height: 44px",
+		"--topbar-height: 3.75rem", "--topbar-height: calc(88px + 1.5rem + 1px)", "top: var(--topbar-height)",
+		"height: calc(100dvh - var(--topbar-height))", "scroll-padding-top: calc(var(--topbar-height) + 1rem)",
 	} {
 		if !strings.Contains(stylesheet, want) {
 			t.Errorf("stylesheet does not contain %q", want)

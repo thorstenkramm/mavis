@@ -293,6 +293,27 @@
     return image;
   };
 
+  // The server decides whether and where a name is divided; CSS shortens the head.
+  const createNavigationName = (entry) => {
+    const name = document.createElement("span");
+    name.className = "navigation-name";
+    const split = typeof entry.head === "string" && typeof entry.tail === "string" &&
+      entry.head !== "" && entry.tail !== "" && entry.head + entry.tail === entry.name;
+    if (!split) {
+      name.textContent = entry.name;
+      return name;
+    }
+    name.classList.add("navigation-name-split");
+    const head = document.createElement("span");
+    head.className = "navigation-name-head";
+    head.textContent = entry.head;
+    const tail = document.createElement("span");
+    tail.className = "navigation-name-tail";
+    tail.textContent = entry.tail;
+    name.append(head, tail);
+    return name;
+  };
+
   const createNavigationEntry = (entry) => {
     const item = document.createElement("li");
     item.className = "navigation-item";
@@ -321,11 +342,10 @@
     const link = document.createElement("a");
     link.className = "navigation-link";
     link.href = entry.url;
+    link.title = entry.name;
+    link.setAttribute("aria-label", entry.name);
     link.append(createNavigationIcon(entry.directory ? "folder" : entry.icon));
-    const name = document.createElement("span");
-    name.className = "navigation-name";
-    name.textContent = entry.name;
-    link.append(name);
+    link.append(createNavigationName(entry));
     row.append(link);
     item.append(row);
 

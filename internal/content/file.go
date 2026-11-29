@@ -12,6 +12,9 @@ import (
 	"strings"
 )
 
+// RawContentPolicy isolates operator-provided files opened directly in a browser.
+const RawContentPolicy = "sandbox; default-src 'none'; script-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
 type openedFile interface {
 	io.ReadSeeker
 	Stat() (os.FileInfo, error)
@@ -40,7 +43,7 @@ func NewFileHandler(resolver *Resolver, logger *log.Logger) http.Handler {
 
 func (handler *fileHandler) ServeHTTP(writer http.ResponseWriter, request *http.Request) {
 	writer.Header().Set("X-Content-Type-Options", "nosniff")
-	writer.Header().Set("Content-Security-Policy", "sandbox; default-src 'none'; script-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+	writer.Header().Set("Content-Security-Policy", RawContentPolicy)
 	resource, err := handler.resolver.Resolve(request.URL.EscapedPath())
 	if err != nil {
 		handler.writeError(writer, "", err)
