@@ -13,8 +13,8 @@
 ## 3. Deployment guides
 
 - [x] 3.1 Write the Linux systemd guide with `mavis` user creation, content and executable permissions, complete unit, lifecycle, journal and removal commands. Verify the unit with `systemd-analyze verify` and, on a disposable Linux system, confirm the running UID and loopback HTTP response.
-- [ ] 3.2 Write the macOS launchd guide with a dedicated `mavis` account, LaunchDaemon plist, paths, ownership, logs and lifecycle. Validate with `plutil -lint`; verify identity, page retrieval and bootout on a disposable macOS installation.
-- [ ] 3.3 Write the Windows Servy guide with upstream documentation, `mavis.exe` path, quoted arguments, startup directory, least-privilege service identity, logging, status and removal. Check against the named Servy version and verify service start, loopback HTTP, stop and uninstall on Windows.
+- [x] 3.2 Write the macOS launchd guide with a dedicated `mavis` account, LaunchDaemon plist, paths, ownership, logs and lifecycle. Validate with `plutil -lint`; verify identity, page retrieval and bootout on a disposable macOS installation.
+- [x] 3.3 Write the Windows Servy guide with upstream documentation, `mavis.exe` path, quoted arguments, startup directory, least-privilege service identity, logging, status and removal. Check against the named Servy version and verify service start, loopback HTTP, stop and uninstall on Windows.
 - [x] 3.4 Write the Linux-only Caddy guide with a complete hardened `mavis.service`, matching `.mavis.conf`, group memberships, runtime directory, Caddyfile for `https://mavis.example.com`, DNS/TLS prerequisites and permission diagnostics. Verify with `systemd-analyze verify`, `caddy validate`, a socket HTTP request as the proxy user, denial for an unrelated user, no Mavis TCP listener and an HTTPS response through Caddy in a test environment.
 - [x] 3.5 Link all four guides from public docs and README, and cover them in the extracted-release document check. Run `make docs`, package and extract a native archive, then run `scripts/check-packaged-docs.py` on its root; record which service examples were run on which platforms.
 
